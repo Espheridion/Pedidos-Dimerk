@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>HENDAYA - Inventario Total</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        const PRODUCTS = [
+            // OFICINA (Basado en imagen 1 y 7)
+            { id: 'o1', name: 'Papel Fotocopia Carta', category: 'OFICINA' },
+            { id: 'o2', name: 'Papel Fotocopia Oficio', category: 'OFICINA' },
+            { id: 'o3', name: 'Corchetes', category: 'OFICINA' },
+            { id: 'o4', name: 'Corchetera', category: 'OFICINA' },
+            { id: 'o5', name: 'Cuadernos', category: 'OFICINA' },
+            { id: 'o6', name: 'Lápiz Pasta', category: 'OFICINA' },
+            { id: 'o7', name: 'Plumón Azul', category: 'OFICINA' },
+            { id: 'o8', name: 'Plumón Rojo', category: 'OFICINA' },
+            { id: 'o9', name: 'Plumón Verde', category: 'OFICINA' },
+            { id: 'o10', name: 'Plumón Negro', category: 'OFICINA' },
+            { id: 'o11', name: 'Destacador', category: 'OFICINA' },
+            { id: 'o12', name: 'Visores', category: 'OFICINA' },
+            { id: 'o13', name: 'Carpetas colgantes', category: 'OFICINA' },
+            { id: 'o14', name: 'Perforadora', category: 'OFICINA' },
+            { id: 'o15', name: 'Post It', category: 'OFICINA' },
+            { id: 'o16', name: 'Cinta Adhesiva', category: 'OFICINA' },
+
+            // ASEO (Basado en imagen 2 y 6)
+            { id: 'a1', name: 'Cloro Gel', category: 'ASEO' },
+            { id: 'a2', name: 'Cloro Líquido', category: 'ASEO' },
+            { id: 'a3', name: 'Jabón líquido', category: 'ASEO' },
+            { id: 'a4', name: 'Bolsas 50×70', category: 'ASEO' },
+            { id: 'a5', name: 'Bolsas 70×90', category: 'ASEO' },
+            { id: 'a6', name: 'Bolsas 80×110', category: 'ASEO' },
+            { id: 'a7', name: 'Bolsas Blancas basurero', category: 'ASEO' },
+            { id: 'a8', name: 'Trape. Micro. con ojal colores x 1 uni', category: 'ASEO' },
+            { id: 'a9', name: 'Cif', category: 'ASEO' },
+            { id: 'a10', name: 'Limpia Vidrios', category: 'ASEO' },
+            { id: 'a11', name: 'Escoba', category: 'ASEO' },
+            { id: 'a12', name: 'Desengrasante', category: 'ASEO' },
+            { id: 'a13', name: 'Lavaloza', category: 'ASEO' },
+            { id: 'a14', name: 'Limpiador de piso', category: 'ASEO' },
+            { id: 'a15', name: 'Desin. ambiental 360 c/c VAINILLA', category: 'ASEO' },
+            { id: 'a16', name: 'Esponja', category: 'ASEO' },
+            { id: 'a17', name: 'Esponja Abrasiva', category: 'ASEO' },
+            { id: 'a18', name: 'Alcohol al 70%', category: 'ASEO' },
+            { id: 'a19', name: 'Mascarillas', category: 'ASEO' },
+            { id: 'a20', name: 'Pilas AA', category: 'ASEO' },
+            { id: 'a21', name: 'Pilas AAA', category: 'ASEO' },
+            { id: 'a22', name: 'Paño microfibra 40×40 2U', category: 'ASEO' },
+            { id: 'a23', name: 'Pala', category: 'ASEO' },
+            { id: 'a24', name: 'Detergente ropa', category: 'ASEO' },
+            { id: 'a25', name: 'Suavizante ropa', category: 'ASEO' },
+            { id: 'a26', name: 'Neutralizador', category: 'ASEO' },
+            { id: 'a27', name: 'Pañuelos desechables', category: 'ASEO' },
+            { id: 'a28', name: 'Pétalos', category: 'ASEO' },
+            { id: 'a29', name: 'Toalla humeda desinfectante', category: 'ASEO' },
+
+            // COCINA (Basado en imagen 8)
+            { id: 'c1', name: 'Café 400 grs', category: 'COCINA' },
+            { id: 'c2', name: 'Te', category: 'COCINA' },
+            { id: 'c3', name: 'Azúcar', category: 'COCINA' },
+            { id: 'c4', name: 'Endulzante', category: 'COCINA' },
+            { id: 'c5', name: 'Te de hierbas', category: 'COCINA' },
+            { id: 'c6', name: 'Sal', category: 'COCINA' },
+            { id: 'c7', name: 'Papel film', category: 'COCINA' },
+
+            // PAPELERIA (Basado en imagen 9)
+            { id: 'p1', name: 'Interfoliado', category: 'PAPELERIA' },
+            { id: 'p2', name: 'Toalla Papel Jumbo', category: 'PAPELERIA' },
+            { id: 'p3', name: 'Sabanillas', category: 'PAPELERIA' },
+            { id: 'p4', name: 'Papel higiénico 50 mts', category: 'PAPELERIA' },
+            { id: 'p5', name: 'Toallitas desmaquillantes', category: 'PAPELERIA' },
+            { id: 'p6', name: 'Papel higiénico Jumbo', category: 'PAPELERIA' }
+        ];
+
+        function App() {
+            const [inventory, setInventory] = useState(() => {
+                const saved = localStorage.getItem('hendaya_data_total');
+                return saved ? JSON.parse(saved) : PRODUCTS.map(p => ({ productId: p.id, stock: 0, order: 0 }));
+            });
+            const [activeTab, setActiveTab] = useState('TODO');
+            const [search, setSearch] = useState('');
+
+            useEffect(() => {
+                localStorage.setItem('hendaya_data_total', JSON.stringify(inventory));
+            }, [inventory]);
+
+            const updateItem = (id, field, val) => {
+                setInventory(prev => prev.map(item => 
+                    item.productId === id ? { ...item, [field]: parseInt(val) || 0 } : item
+                ));
+            };
+
+            const downloadOrder = () => {
+                const pedido = inventory.filter(i => i.order > 0);
+                if (pedido.length === 0) return alert("No hay productos marcados para pedido.");
+                
+                let texto = `PEDIDO QUINCENAL HENDAYA 76.374.546-5\nFecha: ${new Date().toLocaleDateString()}\n\n`;
+                ['OFICINA', 'ASEO', 'COCINA', 'PAPELERIA'].forEach(cat => {
+                    const catItems = pedido.filter(item => PRODUCTS.find(p => p.id === item.productId).category === cat);
+                    if (catItems.length > 0) {
+                        texto += `--- ${cat} ---\n`;
+                        catItems.forEach(item => {
+                            const p = PRODUCTS.find(prod => prod.id === item.productId);
+                            texto += `${p.name}: ${item.order}\n`;
+                        });
+                        texto += `\n`;
+                    }
+                });
+                
+                const blob = new Blob([texto], { type: 'text/plain' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `Pedido_Hendaya_${new Date().toISOString().split('T')[0]}.txt`;
+                link.click();
+            };
+
+            const processReception = () => {
+                if(confirm('¿Confirmar recepción de pedido? Esto sumará las cantidades al Stock Actual.')) {
+                    setInventory(prev => prev.map(item => ({
+                        ...item,
+                        stock: item.stock + item.order,
+                        order: 0
+                    })));
+                }
+            };
+
+            const filteredProducts = PRODUCTS.filter(p => {
+                const matchesTab = activeTab === 'TODO' || p.category === activeTab;
+                const matchesSearch = p.name.toLowerCase().includes(search.toLowerCase());
+                return matchesTab && matchesSearch;
+            });
+
+            return (
+                <div className="min-h-screen pb-24">
+                    <header className="bg-white border-b sticky top-0 z-20 p-4 shadow-sm">
+                        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+                            <div>
+                                <h1 className="text-2xl font-bold text-gray-900">HENDAYA 76.374.546-5</h1>
+                                <p className="text-gray-500 text-sm">Plantilla de Pedidos Quincenales e Inventario</p>
+                            </div>
+                            <div className="flex gap-2">
+                                <button onClick={() => {if(confirm('¿Limpiar pedido actual?')) setInventory(prev => prev.map(i => ({...i, order: 0})))}} className="px-4 py-2 text-sm bg-white border rounded-md font-medium">Limpiar</button>
+                                <button onClick={downloadOrder} className="px-4 py-2 text-sm bg-blue-600 text-white rounded-md font-bold">Descargar Pedido</button>
+                                <button onClick={processReception} className="px-4 py-2 text-sm bg-green-600 text-white rounded-md font-bold">Recibir Pedido</button>
+                            </div>
+                        </div>
+                        
+                        <div className="max-w-7xl mx-auto mt-4 flex flex-col md:flex-row gap-4">
+                            <div className="flex bg-gray-100 p-1 rounded-lg overflow-x-auto no-scrollbar">
+                                {['TODO', 'OFICINA', 'ASEO', 'COCINA', 'PAPELERIA'].map(tab => (
+                                    <button 
+                                        key={tab} 
+                                        onClick={() => setActiveTab(tab)}
+                                        className={`px-4 py-1.5 text-xs font-bold rounded-md whitespace-nowrap transition-all ${activeTab === tab ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                                    >
+                                        {tab}
+                                    </button>
+                                ))}
+                            </div>
+                            <div className="relative flex-1">
+                                <input 
+                                    type="text" 
+                                    placeholder="Buscar producto..." 
+                                    className="w-full border rounded-lg pl-10 pr-4 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                                    onChange={(e) => setSearch(e.target.value)}
+                                />
+                                <span className="absolute left-3 top-2.5 text-gray-400">🔍</span>
+                            </div>
+                        </div>
+                    </header>
+
+                    <main className="max-w-7xl mx-auto p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                        {filteredProducts.map(p => {
+                            const data = inventory.find(i => i.productId === p.id);
+                            return (
+                                <div key={p.id} className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm transition-all hover:shadow-md">
+                                    <div className="flex justify-between items-start mb-2">
+                                        <h4 className="text-sm font-bold text-gray-800 leading-tight pr-2">{p.name}</h4>
+                                        <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black ${data.stock < 5 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
+                                            Stock: {data.stock}
+                                        </span>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-2 mt-3">
+                                        <div>
+                                            <label className="text-[10px] text-gray-400 font-black block uppercase mb-1">Stock Actual</label>
+                                            <input 
+                                                type="number" 
+                                                value={data.stock} 
+                                                onChange={e => updateItem(p.id, 'stock', e.target.value)} 
+                                                className="w-full border-2 border-gray-100 rounded-lg p-1.5 text-sm font-bold bg-gray-50 focus:bg-white focus:border-blue-400 outline-none" 
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] text-orange-400 font-black block uppercase mb-1">Pedido</label>
+                                            <input 
+                                                type="number" 
+                                                value={data.order} 
+                                                onChange={e => updateItem(p.id, 'order', e.target.value)} 
+                                                className="w-full border-2 border-orange-100 rounded-lg p-1.5 text-sm font-bold bg-orange-50 focus:bg-white focus:border-orange-400 outline-none text-orange-700" 
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </main>
+
+                    <footer className="fixed bottom-0 left-0 right-0 bg-white border-t p-4 flex justify-between items-center shadow-lg z-30">
+                        <div className="flex gap-10 max-w-7xl mx-auto w-full">
+                            <div className="flex flex-col">
+                                <span className="text-[10px] text-gray-500 font-black">PRODUCTOS EN PEDIDO</span>
+                                <span className="text-lg font-black text-orange-600 leading-none">{inventory.filter(i=>i.order > 0).length} ítems</span>
+                            </div>
+                            <div className="flex flex-col border-l pl-10">
+                                <span className="text-[10px] text-gray-500 font-black">STOCK BAJO (&lt;5)</span>
+                                <span className="text-lg font-black text-red-600 leading-none">{inventory.filter(i=>i.stock < 5).length} alertas</span>
+                            </div>
+                            <div className="ml-auto hidden md:block text-xs text-gray-400 italic self-end">
+                                Los cambios se guardan automáticamente en este navegador.
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
